@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEXORA AI — Uma inteligência. Infinitas possibilidades.</title>
+<meta name="theme-color" content="#0B0D17">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0B0D17;--panel:#121625;--panel2:#171c31;--purple:#8B78FF;--cyan:#24B7D5;--text:#F7F7FF;--muted:#a7abc4;--border:#262c47;--ok:#3ddc97;--err:#ff6b81}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;height:100dvh;display:flex;overflow:hidden}
+button{font:inherit;cursor:pointer}
+aside{width:270px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:16px;gap:12px;flex-shrink:0}
+.logo{font-size:24px;font-weight:800;letter-spacing:2px;background:linear-gradient(90deg,var(--purple),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{display:block;font-size:11px;letter-spacing:1px;color:var(--muted);-webkit-text-fill-color:var(--muted);font-weight:400;margin-top:2px}
+.btn{background:linear-gradient(90deg,var(--purple),var(--cyan));color:#0B0D17;border:0;border-radius:12px;padding:12px;font-weight:700;width:100%}
+.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--border);font-weight:600}
+#convList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.conv{padding:10px 12px;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--text);text-align:left;display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%}
+.conv.active{background:var(--panel2);border-color:var(--border)}
+.conv span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.conv .del{background:none;border:0;color:var(--muted);font-size:16px;padding:2px 6px}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);background:rgba(18,22,37,.7)}
+header .title{font-weight:700}
+#modeBadge{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+#modeBadge.on{color:var(--ok);border-color:var(--ok)}
+.spacer{flex:1}
+.iconbtn{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:8px 12px}
+#chat{flex:1;overflow-y:auto;padding:20px 16px;display:flex;flex-direction:column;gap:14px;max-width:860px;width:100%;margin:0 auto}
+.msg{max-width:85%;padding:12px 16px;border-radius:18px;line-height:1.55;white-space:pre-wrap;word-break:break-word;font-size:15px}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--purple),#6a55e8);color:#fff;border-bottom-right-radius:6px}
+.msg.ai{align-self:flex-start;background:var(--panel);border:1px solid var(--border);border-bottom-left-radius:6px}
+.msg.ai::before{content:"NEXORA CORE";display:block;font-size:10px;letter-spacing:2px;color:var(--cyan);margin-bottom:6px;font-weight:700}
+.msg img{max-width:100%;border-radius:12px;margin-bottom:8px}
+.msg code{background:#0B0D17;padding:2px 6px;border-radius:6px;font-size:13px}
+.welcome{text-align:center;margin:auto;color:var(--muted);max-width:560px}
+.welcome h1{font-size:34px;color:var(--text);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.chip{background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:9px 14px;font-size:14px}
+#status{text-align:center;font-size:13px;color:var(--cyan);min-height:20px;padding:2px}
+footer{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:rgba(18,22,37,.7)}
+.composer{max-width:860px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
+#input{flex:1;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:16px;padding:13px 16px;font:inherit;resize:none;max-height:140px;min-height:50px}
+.round{width:50px;height:50px;border-radius:50%;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-size:20px;flex-shrink:0}
+.round.send{background:linear-gradient(135deg,var(--purple),var(--cyan));color:#0B0D17;border:0;font-weight:800}
+.round.listening{background:var(--err);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+#attachPreview{max-width:860px;margin:0 auto 8px;display:none;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+#attachPreview img{height:52px;border-radius:10px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:18px;padding:22px;max-width:520px;width:calc(100% - 32px);margin:auto;max-height:88dvh;overflow-y:auto}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h2{margin-bottom:14px}
+dialog label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+dialog input,dialog select,dialog textarea{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:11px;font:inherit}
+dialog .row{display:flex;gap:8px;margin-top:18px}
+dialog .row .btn{flex:1}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
+.plan{border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:12px;background:var(--panel2)}
+.plan b{font-size:17px}.plan ul{margin:8px 0 0 18px;color:var(--muted);font-size:14px;line-height:1.7}
+#menuBtn{display:none}
+@media(max-width:760px){aside{position:fixed;inset:0 auto 0 0;z-index:20;transform:translateX(-100%);transition:.25s}aside.open{transform:none;box-shadow:0 0 60px #000}#menuBtn{display:block}.msg{max-width:92%}}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+</style>
+</head>
+<body>
+<aside id="sidebar" aria-label="Conversas">
+  <div class="logo">NEXORA AI<small>Uma inteligência. Infinitas possibilidades.</small></div>
+  <button class="btn" id="newChat">+ Nova conversa</button>
+  <nav id="convList" aria-label="Histórico"></nav>
+  <button class="btn ghost" id="memBtn">🧠 Memória</button>
+  <button class="btn ghost" id="plansBtn">⭐ Planos</button>
+  <button class="btn ghost" id="cfgBtn">⚙️ Configurações</button>
+</aside>
+<main>
+  <header>
+    <button class="iconbtn" id="menuBtn" aria-label="Abrir menu">☰</button>
+    <span class="title">NEXORA</span>
+    <span id="modeBadge">Modo local</span>
+    <span class="spacer"></span>
+    <button class="iconbtn" id="stopBtn" hidden>⏹ Parar</button>
+  </header>
+  <section id="chat" aria-live="polite"></section>
+  <div id="status" role="status"></div>
+  <footer>
+    <div id="attachPreview"></div>
+    <div class="composer">
+      <button class="round" id="attachBtn" aria-label="Anexar arquivo ou imagem">📎</button>
+      <input type="file" id="fileInput" hidden accept="image/*,.txt,.md,.csv,.json">
+      <textarea id="input" rows="1" placeholder="Converse com a NEXORA…" aria-label="Mensagem"></textarea>
+      <button class="round" id="micBtn" aria-label="Falar por voz">🎙️</button>
+      <button class="round send" id="sendBtn" aria-label="Enviar">➤</button>
+    </div>
+  </footer>
+</main>
+
+<dialog id="cfgDlg">
+  <h2>⚙️ Configurações</h2>
+  <p class="hint">Sem chave, a NEXORA funciona no <b>modo local</b> (regras em português, contas, planos, resumos). Com a sua chave de API, ela conversa com o modelo real. A chave fica <b>só neste aparelho</b> (localStorage) e vai direto para o provedor escolhido.</p>
+  <label for="cfgProvider">Provedor de IA</label>
+  <select id="cfgProvider">
+    <option value="local">Local (sem chave)</option>
+    <option value="anthropic">Anthropic Claude</option>
+    <option value="openai">OpenAI</option>
+    <option value="gemini">Google Gemini</option>
+  </select>
+  <label for="cfgKey">Chave de API (sua)</label>
+  <input id="cfgKey" type="password" autocomplete="off" placeholder="Cole sua chave aqui">
+  <label for="cfgModel">Modelo</label>
+  <input id="cfgModel" placeholder="claude-sonnet-4-5 / gpt-4o-mini / gemini-2.0-flash">
+  <label for="cfgVoice">Voz das respostas</label>
+  <select id="cfgVoice"></select>
+  <label><input type="checkbox" id="cfgSpeak" style="width:auto"> Falar as respostas automaticamente</label>
+  <label for="cfgLang">Idioma</label>
+  <select id="cfgLang"><option value="pt-BR">Português (Brasil)</option><option value="en-US">English</option><option value="es-ES">Español</option></select>
+  <div class="row"><button class="btn ghost" id="cfgCancel">Cancelar</button><button class="btn" id="cfgSave">Salvar</button></div>
+</dialog>
+
+<dialog id="memDlg">
+  <h2>🧠 Memória inteligente</h2>
+  <label><input type="checkbox" id="memOn" style="width:auto"> Memória persistente ativada</label>
+  <p class="hint">Diga “lembre que meu nome é …” ou “lembre que eu gosto de …” no chat. Você pode ver, editar e apagar tudo aqui.</p>
+  <label for="memText">O que a NEXORA lembra (uma por linha)</label>
+  <textarea id="memText" rows="7"></textarea>
+  <div class="row"><button class="btn ghost" id="memClear">Apagar tudo</button><button class="btn" id="memSave">Salvar</button></div>
+</dialog>
+
+<dialog id="plansDlg">
+  <h2>⭐ Planos NEXORA</h2>
+  <p class="hint">Tela informativa — nenhuma cobrança é feita neste app. A monetização real entra quando houver conta comercial e gateway configurados.</p>
+  <div class="plan"><b>FREE</b><ul><li>Chat no modo local ilimitado</li><li>Voz, memória e ferramentas locais</li><li>Conecte sua própria chave de API</li></ul></div>
+  <div class="plan"><b>PRO</b><ul><li>Modelos avançados inclusos</li><li>Voz e multimodalidade ampliadas</li><li>Limites maiores</li></ul></div>
+  <div class="plan"><b>BUSINESS</b><ul><li>Equipes e automações</li><li>Painel administrativo</li><li>Agentes configuráveis</li></ul></div>
+  <div class="row"><button class="btn" onclick="document.getElementById('plansDlg').close()">Fechar</button></div>
+</dialog>
+
+<script>
+"use strict";
+/* ============ NEXORA CORE — estado ============ */
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem("nexora:"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){localStorage.setItem("nexora:"+k,JSON.stringify(v))}};
+let cfg=Object.assign({provider:"local",key:"",model:"",voice:"",speak:false,lang:"pt-BR"},store.get("cfg",{}));
+let memory=Object.assign({on:true,items:[]},store.get("memory",{}));
+let convs=store.get("convs",[]), currentId=store.get("current",null);
+let attachment=null, abortCtl=null, speaking=false;
+
+function saveAll(){store.set("cfg",cfg);store.set("memory",memory);store.set("convs",convs);store.set("current",currentId)}
+function cur(){return convs.find(c=>c.id===currentId)}
+function newConv(){const c={id:Date.now()+"",title:"Nova conversa",msgs:[]};convs.unshift(c);currentId=c.id;saveAll();render();return c}
+if(!convs.length||!cur())newConv();
+
+/* ============ Interface ============ */
+function esc(s){return s.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]))}
+function fmt(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")}
+function render(){
+  $("convList").innerHTML=convs.map(c=>`<button class="conv ${c.id===currentId?"active":""}" data-id="${c.id}"><span>${esc(c.title)}</span><span class="del" data-del="${c.id}" title="Apagar">🗑</span></button>`).join("");
+  document.querySelectorAll(".conv").forEach(b=>b.onclick=e=>{
+    const del=e.target.dataset.del;
+    if(del){convs=convs.filter(c=>c.id!==del);if(currentId===del)currentId=convs[0]?.id;if(!convs.length)newConv();saveAll();render();return}
+    currentId=b.dataset.id;saveAll();render();$("sidebar").classList.remove("open");
+  });
+  const c=cur(),chat=$("chat");
+  if(!c||!c.msgs.length){
+    chat.innerHTML=`<div class="welcome"><h1>Olá, eu sou a NEXORA</h1><p>Um agente. Uma conversa. Múltiplas inteligências.<br>Converse, peça contas, planos, resumos, código, ou toque no microfone e fale comigo.</p>
+    <div class="chips">${["Quanto é 15% de 240?","Monte um plano para criar um aplicativo de delivery","Lembre que meu nome é Maicon","Que horas são?","Escreva uma legenda para uma barbearia","Pesquise na internet: notícias de tecnologia hoje"].map(t=>`<button class="chip">${t}</button>`).join("")}</div></div>`;
+    document.querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{$("input").value=ch.textContent;send()});
+  }else{
+    chat.innerHTML=c.msgs.map(m=>`<div class="msg ${m.role==="user"?"user":"ai"}">${m.img?`<img src="${m.img}" alt="imagem anexada">`:""}${fmt(m.text)}</div>`).join("");
+    chat.scrollTop=chat.scrollHeight;
+  }
+  const connected=cfg.provider!=="local"&&cfg.key;
+  $("modeBadge").textContent=connected?("Conectado: "+cfg.provider):"Modo local (sem chave)";
+  $("modeBadge").className=connected?"on":"";$("modeBadge").id="modeBadge";
+}
+function setStatus(s){$("status").textContent=s||""}
+function push(role,text,img){const c=cur();c.msgs.push({role,text,img:img||null});if(role==="user"&&c.title==="Nova conversa")c.title=text.slice(0,42);saveAll();render()}
+
+/* ============ NEXORA TOOL ENGINE + cérebro local ============ */
+function calc(expr){
+  const clean=expr.replace(/,/g,".").replace(/x/gi,"*").replace(/÷/g,"/").replace(/[^0-9+\-*/().% ]/g,"").trim();
+  if(!clean||!/[0-9]/.test(clean))return null;
+  try{const v=Function('"use strict";return('+clean.replace(/%/g,"/100")+')')();return isFinite(v)?Math.round(v*1e10)/1e10:null}catch(e){return null}
+}
+function summarize(text){
+  const sents=text.replace(/\s+/g," ").split(/(?<=[.!?])\s+/).filter(s=>s.length>25);
+  const freq={};text.toLowerCase().replace(/[^a-záéíóúâêôãõç ]/gi,"").split(/\s+/).forEach(w=>{if(w.length>4)freq[w]=(freq[w]||0)+1});
+  const top=sents.map(s=>({s,score:s.toLowerCase().split(/\s+/).reduce((a,w)=>a+(freq[w]||0),0)})).sort((a,b)=>b.score-a.score).slice(0,3).map(x=>x.s);
+  return {words:text.trim().split(/\s+/).length,summary:top.join(" ")||text.slice(0,300)};
+}
+const dict={"obrigado":"thank you","bom dia":"good morning","boa noite":"good night","como você está":"how are you","eu te amo":"I love you","bem-vindo":"welcome","parabéns":"congratulations","desculpe":"sorry","por favor":"please","tchau":"goodbye"};
+function localBrain(raw){
+  const t=raw.trim(),low=t.toLowerCase();
+  const memCtx=memory.on&&memory.items.length?memory.items.join("; "):"";
+  // memória
+  let m=low.match(/lembre que (.+)/)||low.match(/guarde que (.+)/);
+  if(m){if(!memory.on)return"A memória está desativada nas configurações da Memória. Ative para eu guardar isso.";
+    memory.items.push(m[1].replace(/[.!]$/,""));saveAll();return"🧠 Guardado na memória: “"+m[1]+"”. Você pode ver ou apagar em 🧠 Memória."}
+  if(/o que você lembra|o que sabe sobre mim|sua memória/.test(low))
+    return memory.items.length?"🧠 O que eu lembro de você:\n• "+memory.items.join("\n• "):"Ainda não guardei nada. Diga “lembre que …” e eu guardo.";
+  if(/esqueça tudo|apague sua memória/.test(low)){memory.items=[];saveAll();return"Memória apagada. 🧹"}
+  // saudação
+  if(/^(oi|olá|ola|eae|bom dia|boa tarde|boa noite)\b/.test(low)){
+    const nomeRaw=(memCtx.match(/meu nome é ([a-záéíóú]+)/i)||[])[1];const nome=nomeRaw?nomeRaw[0].toUpperCase()+nomeRaw.slice(1):null;
+    return"Olá"+(nome?", "+nome:"")+"! Sou a NEXORA, seu agente central. Posso conversar, fazer contas, montar planos e listas, resumir textos, gerar legendas e código-modelo, lembrar preferências e pesquisar na web. Para respostas de IA generativa completa, conecte sua chave do Claude, OpenAI ou Gemini em ⚙️ Configurações."}
+  if(/quem é você|seu nome|o que você faz|suas funções|ajuda|help/.test(low))
+    return"Eu sou a **NEXORA AI** (cérebro: NEXORA CORE). Um agente, uma conversa, múltiplas inteligências.\n\nNo modo local eu já faço de verdade:\n• Contas: “quanto é 15% de 240?”\n• Planos: “monte um plano para …”\n• Listas: “crie uma lista de …”\n• Resumo: cole um texto e peça “resuma: …”\n• Legendas/textos: “escreva uma legenda para …”\n• Código-modelo: “crie um código de …”\n• Memória: “lembre que …”\n• Voz: toque no 🎙️\n• Pesquisa: “pesquise na internet: …”\n\nCom sua chave de API (Claude/OpenAI/Gemini) em ⚙️, viro IA generativa completa, inclusive analisando imagens.";
+  // relógio
+  if(/que horas|hora atual|data de hoje|que dia é hoje/.test(low)){
+    const d=new Date();return"🕐 Agora são "+d.toLocaleTimeString(cfg.lang)+" de "+d.toLocaleDateString(cfg.lang,{weekday:"long",day:"numeric",month:"long",year:"numeric"})+"."}
+  // porcentagem e contas
+  m=low.match(/([\d.,]+)\s*%\s*de\s*([\d.,]+)/);
+  if(m){const p=parseFloat(m[1].replace(",",".")),v=parseFloat(m[2].replace(",","."));return`🧮 ${p}% de ${v} = **${Math.round(p/100*v*100)/100}**`}
+  if(/quanto é|calcule|conta|resultado de/.test(low)||/^[\d\s+\-*/x÷().,%]+$/.test(low)){
+    const v=calc(low.replace(/quanto é|calcule|resultado de/g,""));
+    if(v!==null)return"🧮 Resultado: **"+v+"**";
+  }
+  // pesquisa web (real: abre busca)
+  m=t.match(/pesquise(?: na internet| na web)?[: ]+(.+)/i)||t.match(/busque[: ]+(.+)/i);
+  if(m){window.open("https://www.google.com/search?q="+encodeURIComponent(m[1]),"_blank");
+    return"🔎 Abri a pesquisa real por “"+m[1]+"” em uma nova aba. Com uma chave de API conectada, eu também resumo os resultados aqui na conversa."}
+  // plano / tarefas
+  m=t.match(/(?:monte|rie|crie|faça|faca) um plano (?:para|de) (.+)/i)||t.match(/como (?:eu )?(?:faço|crio|monto) (.+)\??/i);
+  if(m){const goal=m[1].replace(/[.!?]$/,"");
+    return`📋 **Plano para ${goal}**\n1. Defina o objetivo e para quem é\n2. Liste as funcionalidades essenciais (comece pelo mínimo)\n3. Desenhe a interface/telas principais\n4. Escolha a tecnologia e monte a estrutura\n5. Construa a primeira versão funcional\n6. Teste com pessoas reais e corrija erros\n7. Publique e divulgue\n8. Colete retorno e melhore em ciclos\n\nQuer que eu detalhe alguma etapa? Com chave de API conectada, gero o plano completo e o código.`}
+  // lista
+  m=t.match(/(?:crie|faça|faca|monte) uma lista (?:de|para) (.+)/i);
+  if(m)return"📝 **Lista: "+m[1]+"**\n• Item 1 — defina o essencial\n• Item 2 — priorize o mais importante\n• Item 3 — separe por categoria\n• Item 4 — revise e risque o feito\n\nMe diga os itens que eu organizo, ou conecte uma chave de API para gerar a lista completa automaticamente.";
+  // resumo
+  m=t.match(/resuma[: ]+([\s\S]+)/i);
+  if(m&&m[1].length>80){const r=summarize(m[1]);return`📄 **Resumo** (${r.words} palavras no original)\n${r.summary}`}
+  if(/resuma/.test(low))return"Cole o texto depois de “resuma:” que eu resumo aqui mesmo. Você também pode anexar um arquivo .txt/.md/.csv no 📎.";
+  // legenda / texto
+  m=t.match(/(?:escreva|crie|faça|faca) uma legenda (?:para|de) (.+)/i);
+  if(m)return`✍️ Legenda para ${m[1].replace(/[.!?]$/,"")}:\n\n“Qualidade que você vê, confiança que você sente. ✨ Venha conhecer e aproveite! Chama no WhatsApp e garanta o seu. 📲”\n\n#qualidade #promoção #venhaconhecer\n\nQuer outro tom (engraçado, premium, urgente)? É só pedir.`;
+  // tradução simples
+  m=low.match(/traduza (.+?) para (inglês|ingles|português|portugues)/);
+  if(m){const phrase=m[1].replace(/["']/g,"");const hit=dict[phrase];
+    return hit?`🌐 “${phrase}” em inglês: **${hit}**`:"No modo local traduzo frases comuns (obrigado, bom dia, parabéns…). Para tradução completa, conecte sua chave de API em ⚙️."}
+  // código-modelo
+  m=t.match(/(?:crie|escreva|gere) (?:um )?código (?:de|para) (.+)/i);
+  if(m)return"💻 Modelo inicial para "+m[1].replace(/[.!?]$/,"")+":\n\n`function main() { console.log('NEXORA: projeto iniciado'); } main();`\n\nIsso é um esqueleto local. Com sua chave do Claude/OpenAI/Gemini conectada, eu escrevo o código completo e explico cada parte.";
+  if(/obrigado|valeu/.test(low))return"Por nada! Estou aqui. 💜";
+  if(/tchau|até logo/.test(low))return"Até logo! Quando voltar, continuo de onde paramos. 👋";
+  // fallback honesto
+  return"Entendi: “"+t.slice(0,120)+"”.\n\nEstou no **modo local** (sem chave de API), então respondo com ferramentas reais: contas, planos, listas, resumos, legendas, memória, voz e pesquisa web. Para conversa generativa completa sobre qualquer assunto, conecte sua chave do Claude, OpenAI ou Gemini em ⚙️ Configurações — leva 1 minuto e a chave fica só no seu aparelho."+(memCtx?"\n\n🧠 Contexto que lembro: "+memCtx:"");
+}
+
+/* ============ Adaptadores reais de API ============ */
+const SYS="Você é a NEXORA AI, agente central único (NEXORA CORE). Responda em português brasileiro, de forma inteligente, natural e objetiva. Um agente, uma conversa, múltiplas inteligências.";
+function history(){return cur().msgs.slice(-20).map(m=>({role:m.role,text:m.text,img:m.img}))}
+async function callAPI(text,onChunk){
+  const model=cfg.model||{anthropic:"claude-sonnet-4-5",openai:"gpt-4o-mini",gemini:"gemini-2.0-flash"}[cfg.provider];
+  const mem=memory.on&&memory.items.length?"\nMemória do usuário: "+memory.items.join("; "):"";
+  abortCtl=new AbortController();
+  let res;
+  if(cfg.provider==="anthropic"){
+    const msgs=history().map(m=>({role:m.role==="user"?"user":"assistant",content:m.img&&m.role==="user"?[{type:"image",source:{type:"base64",media_type:m.img.slice(5,m.img.indexOf(";")),data:m.img.split(",")[1]}},{type:"text",text:m.text}]:m.text}));
+    res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:abortCtl.signal,
+      headers:{"content-type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model,max_tokens:2048,system:SYS+mem,stream:true,messages:msgs})});
+    if(!res.ok)throw new Error("Claude: "+res.status+" "+(await res.text()).slice(0,200));
+    return streamSSE(res,d=>d.type==="content_block_delta"?d.delta?.text||"":"",onChunk);
+  }
+  if(cfg.provider==="openai"){
+    const msgs=[{role:"system",content:SYS+mem},...history().map(m=>({role:m.role,content:m.img&&m.role==="user"?[{type:"text",text:m.text},{type:"image_url",image_url:{url:m.img}}]:m.text}))];
+    res=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",signal:abortCtl.signal,
+      headers:{"content-type":"application/json","Authorization":"Bearer "+cfg.key},
+      body:JSON.stringify({model,stream:true,messages:msgs})});
+    if(!res.ok)throw new Error("OpenAI: "+res.status+" "+(await res.text()).slice(0,200));
+    return streamSSE(res,d=>d.choices?.[0]?.delta?.content||"",onChunk);
+  }
+  if(cfg.provider==="gemini"){
+    const contents=history().map(m=>({role:m.role==="user"?"user":"model",parts:m.img&&m.role==="user"?[{text:m.text},{inline_data:{mime_type:m.img.slice(5,m.img.indexOf(";")),data:m.img.split(",")[1]}}]:[{text:m.text}]}));
+    res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(cfg.key)}`,
+      {method:"POST",signal:abortCtl.signal,headers:{"content-type":"application/json"},
+       body:JSON.stringify({systemInstruction:{parts:[{text:SYS+mem}]},contents})});
+    if(!res.ok)throw new Error("Gemini: "+res.status+" "+(await res.text()).slice(0,200));
+    return streamSSE(res,d=>d.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"",onChunk);
+  }
+  throw new Error("Provedor não configurado");
+}
+async function streamSSE(res,pick,onChunk){
+  const reader=res.body.getReader(),dec=new TextDecoder();let buf="",full="";
+  while(true){const{done,value}=await reader.read();if(done)break;
+    buf+=dec.decode(value,{stream:true});
+    const lines=buf.split("\n");buf=lines.pop();
+    for(const line of lines){if(!line.startsWith("data:"))continue;const data=line.slice(5).trim();
+      if(!data||data==="[DONE]")continue;
+      try{const piece=pick(JSON.parse(data));if(piece){full+=piece;onChunk(full)}}catch(e){}}}
+  return full;
+}
+
+/* ============ Enviar ============ */
+async function send(){
+  const input=$("input"),text=input.value.trim();
+  if(!text&&!attachment)return;
+  stopSpeak();
+  const img=attachment?.type==="image"?attachment.data:null;
+  const fileText=attachment?.type==="text"?attachment.data:null;
+  push("user",text||"(arquivo anexado)",img);
+  input.value="";input.style.height="auto";clearAttach();
+  setStatus("⚡ NEXORA CORE processando…");$("stopBtn").hidden=false;
+  try{
+    if(fileText&&cfg.provider==="local"){
+      const r=summarize(fileText);
+      push("ai",`📎 **Arquivo analisado localmente**\n• Palavras: ${r.words}\n• Caracteres: ${fileText.length}\n\n**Resumo:** ${r.summary}`);
+    }else if(cfg.provider!=="local"&&cfg.key){
+      const c=cur();c.msgs.push({role:"ai",text:"▌"});render();
+      const full=await callAPI(fileText?text+"\n\n[Arquivo anexado]\n"+fileText.slice(0,20000):text,
+        partial=>{c.msgs[c.msgs.length-1].text=partial+"▌";render()});
+      c.msgs[c.msgs.length-1].text=full||"(resposta vazia do modelo)";saveAll();render();
+      if(cfg.speak)speak(full);
+    }else{
+      await new Promise(r=>setTimeout(r,350));
+      const ans=localBrain(text);
+      push("ai",ans);if(cfg.speak)speak(ans);
+    }
+  }catch(e){
+    if(e.name==="AbortError")push("ai","⏹ Resposta interrompida.");
+    else push("ai","⚠️ Erro ao falar com o provedor: "+e.message+"\n\nConfira a chave/modelo em ⚙️ Configurações, ou volte ao modo local.");
+  }finally{setStatus("");$("stopBtn").hidden=true;abortCtl=null}
+}
+$("sendBtn").onclick=send;
+$("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+$("input").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(140,e.target.scrollHeight)+"px"});
+$("stopBtn").onclick=()=>{abortCtl?.abort();stopSpeak();setStatus("")};
+$("newChat").onclick=()=>{newConv();$("sidebar").classList.remove("open");$("input").focus()};
+$("menuBtn").onclick=()=>$("sidebar").classList.toggle("open");
+
+/* ============ Anexos ============ */
+function clearAttach(){attachment=null;$("attachPreview").style.display="none";$("attachPreview").innerHTML="";$("fileInput").value=""}
+$("attachBtn").onclick=()=>$("fileInput").click();
+$("fileInput").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const reader=new FileReader();
+  if(f.type.startsWith("image/")){reader.onload=()=>{attachment={type:"image",data:reader.result};
+    $("attachPreview").style.display="flex";
+    $("attachPreview").innerHTML=`<img src="${reader.result}" alt=""> ${esc(f.name)} <button class="iconbtn" onclick="clearAttach()">✕</button>`};
+    reader.readAsDataURL(f);}
+  else{reader.onload=()=>{attachment={type:"text",data:String(reader.result)};
+    $("attachPreview").style.display="flex";
+    $("attachPreview").innerHTML=`📄 ${esc(f.name)} (${attachment.data.length} caracteres) <button class="iconbtn" onclick="clearAttach()">✕</button>`};
+    reader.readAsText(f);}
+};
+
+/* ============ NEXORA VOICE ============ */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recog=null;
+$("micBtn").onclick=()=>{
+  if(!SR){setStatus("🎙️ Reconhecimento de voz não suportado neste navegador. Use Chrome/Edge.");return}
+  if(recog){recog.stop();return}
+  stopSpeak();
+  recog=new SR();recog.lang=cfg.lang;recog.interimResults=true;
+  recog.onstart=()=>{$("micBtn").classList.add("listening");setStatus("🎙️ Ouvindo… fale agora")};
+  recog.onresult=e=>{let final="",interim="";
+    for(const r of e.results){if(r.isFinal)final+=r[0].transcript;else interim+=r[0].transcript}
+    $("input").value=final||interim;
+    if(final){recog.stop();send()}};
+  recog.onerror=e=>setStatus("🎙️ Erro de voz: "+e.error);
+  recog.onend=()=>{$("micBtn").classList.remove("listening");recog=null;if(!abortCtl)setStatus("")};
+  recog.start();
+};
+function loadVoices(){const vs=speechSynthesis.getVoices();
+  $("cfgVoice").innerHTML='<option value="">Voz padrão do aparelho</option>'+vs.map(v=>`<option value="${esc(v.name)}" ${v.name===cfg.voice?"selected":""}>${esc(v.name)} (${v.lang})</option>`).join("")}
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function speak(text){
+  if(!("speechSynthesis" in window))return;
+  stopSpeak();
+  const u=new SpeechSynthesisUtterance(text.replace(/[*#`_]/g,"").slice(0,600));
+  u.lang=cfg.lang;const v=speechSynthesis.getVoices().find(v=>v.name===cfg.voice);if(v)u.voice=v;
+  u.onstart=()=>{speaking=true;setStatus("🔊 Respondendo por voz… (⏹ para interromper)");$("stopBtn").hidden=false};
+  u.onend=u.onerror=()=>{speaking=false;setStatus("");$("stopBtn").hidden=true};
+  speechSynthesis.speak(u);
+}
+function stopSpeak(){if("speechSynthesis" in window)speechSynthesis.cancel();speaking=false}
+
+/* ============ Diálogos ============ */
+$("cfgBtn").onclick=()=>{$("cfgProvider").value=cfg.provider;$("cfgKey").value=cfg.key;$("cfgModel").value=cfg.model;
+  $("cfgSpeak").checked=cfg.speak;$("cfgLang").value=cfg.lang;loadVoices();$("cfgDlg").showModal()};
+$("cfgCancel").onclick=()=>$("cfgDlg").close();
+$("cfgSave").onclick=()=>{cfg={provider:$("cfgProvider").value,key:$("cfgKey").value.trim(),model:$("cfgModel").value.trim(),
+  voice:$("cfgVoice").value,speak:$("cfgSpeak").checked,lang:$("cfgLang").value};saveAll();render();$("cfgDlg").close();
+  setStatus(cfg.provider!=="local"&&cfg.key?"✅ Conectado ao "+cfg.provider:"Modo local ativo")};
+$("memBtn").onclick=()=>{$("memOn").checked=memory.on;$("memText").value=memory.items.join("\n");$("memDlg").showModal()};
+$("memSave").onclick=()=>{memory.on=$("memOn").checked;memory.items=$("memText").value.split("\n").map(s=>s.trim()).filter(Boolean);saveAll();$("memDlg").close()};
+$("memClear").onclick=()=>{$("memText").value="";memory.items=[];saveAll()};
+$("plansBtn").onclick=()=>$("plansDlg").showModal();
+
+render();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
